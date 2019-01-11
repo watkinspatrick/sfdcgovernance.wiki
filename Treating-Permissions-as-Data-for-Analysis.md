@@ -27,9 +27,6 @@ This is due to the fact that SF is a metadata-driven system.  Under the covers, 
 
 So, when you are replicating this data to a relational database, of course every standard ETL tool actually trusts what the schema says and sets up the target fields in your target database to be the incorrect length.  Tools like [DBAmp](http://www.forceamp.com/) do have mechanisms for this that will allow you to override the field length, so look for those options.  Worst case, some apex to put this information into a custom object where you control the lengths may be required.  Note that salesforce for most api calls WILL give you the entire underlying value, despite what the metadata says the length is.  The exception to this is the **getUpdated()** call in the SOAP API, which truncates it as well. 
 
-## System and App Permissions
-These are the permissions that really define "powers" within the system that are for the most part not object-specific (App permissions can be, but are only for standard app and objects associated with things like service cloud, sales cloud, etc.)
-
 ## Object Permissions
 The object for this is simple enough: **ObjectPermissions**
 Available in: SOAP, REST, Apex, ToolingAPI
