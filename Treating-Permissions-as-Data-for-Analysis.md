@@ -20,6 +20,8 @@ Salesforce apparently never planned their schema for the idea of namespaces or t
 * DuplicateRule
 * QueueSobject
 
+Also impacted is the field named **Field** on the **FieldPermissions** object, which is even worse because it is set to 40 characters but actually contains the Object name AND the Field name and a period in between, which would mean that it REALLY should be object namespace (15) + double underscore (2) + Object Name (43) + Period (1) + Field Namespace (15) + Double Underscore (2) + Field Name (43) = 121.  Yeah, that one's WAY off.
+
 This is due to the fact that SF is a metadata-driven system.  Under the covers, the database if capable of holding larger amounts of data than what is defined at the metadata level.  Admins who have ever made a field SHORTER in length know this as your existing values that are longer than the new length don't get truncated--instead they just cause headaches if you ever try to edit those records.  You will really start to notice this issue when doing analysis if you have a bunch of managed packages in your org. How did Salesforce respond when I reported this obvious bug to them years ago?
 
 [Unhelpful help article explaining that when we say "Length" we didn't actually mean for you to take that SERIOUSLY!](https://help.salesforce.com/articleView?id=000270252&language=en_US&type=1)
