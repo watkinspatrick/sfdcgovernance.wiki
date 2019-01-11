@@ -1,0 +1,1 @@
+These are the permissions that really define "powers" within the system that are for the most part not object-specific (App permissions can be, but are only for standard app and objects associated with things like service cloud, sales cloud, etc.)
