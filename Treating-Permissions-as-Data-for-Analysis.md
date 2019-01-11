@@ -27,36 +27,6 @@ This is due to the fact that SF is a metadata-driven system.  Under the covers, 
 
 So, when you are replicating this data to a relational database, of course every standard ETL tool actually trusts what the schema says and sets up the target fields in your target database to be the incorrect length.  Tools like [DBAmp](http://www.forceamp.com/) do have mechanisms for this that will allow you to override the field length, so look for those options.  Worst case, some apex to put this information into a custom object where you control the lengths may be required.  Note that salesforce for most api calls WILL give you the entire underlying value, despite what the metadata says the length is.  The exception to this is the **getUpdated()** call in the SOAP API, which truncates it as well. 
 
-## Object Permissions
-The object for this is simple enough: **ObjectPermissions**
-Available in: SOAP, REST, Apex, ToolingAPI
-
-### What it's got
-#### Base Permissions
-The four basic permissions are **PermissionsRead, PermissionsCreate, PermissionsEdit, PermissionsDelete**.  These define the baseline capability to do those things at the object level.  They do NOT mean that you actually CAN do those things.  When modelling en masse to determine what effective access certain users have, or for auditing, be aware of these gotchas:
-1. *PermissionsRead* is a bit irrelevant.  If the profile or permission set does not have read access, there's just no record at all in the table (more efficient from a data storage standpoint).  Effectively though, this means that you will never see a false value in this field and from a data modeling and insert standpoint, you cannot ever update this field. 
-2. You can grant *PermissionsCreate* without *PermissionsEdit* and vice versa.  This can be really useful for places where you want users to be able to submit some kind of request for instance but then not edit it once submitted, or the reverse.  The same goes for If you grant *ModifyAllRecords*, you can still also NOT grant *PermissionCreate* if you so desire.
-3. You cannot grant *PermissionsDelete* without also giving *PermissionsEdit*.
-4. *PermissionsEdit* is contingent on the sharing model if the object is Public Read Only or Private.  Giving Edit only means that the user has the ability to Edit IF the record-level access permits it.  If they are not the owner, or have access through role hierarchy, apex sharing, manual sharing, sharing rule, etc. then they won't be able to edit the record.
-5. *PermissionsDelete* is SUPER weird.  People get tripped up over this all the time.  Even if you have the permission, you cannot delete unless you are either the **OWNER** of the record or **ABOVE THE OWNER** in the role hierarchy.  Because of this, it is often a helpful solution to develop a visualforce page (that can be access controlled in SetupEntityAccess--see below) allowing the person who wants to delete to make themselves the owner and then process the delete (as a future call or as a two step method--whichever your users prefer).  
-
-#### Admin Permissions
-The two dangerous permissions here are **PermissionsViewAllRecords and PermissionsModifyAllRecords**.  Here's where it gets interesting.  These essentially provide an object-level override to any sharing.  Normally, record level access is NOT determined by the profile or permission set.  In theory, I could give you read, edit, and delete on an object, but if that object were private, and there were no sharing rules, etc. to grant you record level access, you would see nothing in the object.  These two permissions override all of that and just grant the complete set of rows.  Here are the biggest gotchas:
-1. *PermissionsViewAllRecords* will give a user the ability to view any view that is shared with them where the view is specifically filtered by a queue (rather than My Records or All Records) EVEN IF they are not a member of that queue.  In general though, views should NOT be filtered by the queue as those views filtered by queues are non-deployable and just create all kinds of issues (literally to deploy them you have to change them to being filtered by something else so you can deploy and then change it back).  As a best practice I recommend just filtering the view by Owner Name and if you want to get fancy a formula field that looks at owner.type to see if it is a queue or not (in case you have a bad habit of naming queues the same things a people's names or vice versa).
-2. *PermissionsModifyAllRecords* will actually give you the ability to delete ANY record in the object--not just the ones that you own or where you are above the owner in the role hierarchy.
-3. *PermissionsModifyAllRecords* comes with a VERY scary power that most people don't know about.  If a user has this permission, they can **APPROVE** any record that is going through approval on that object on behalf of any approver.  Yeah, crazy.  That is why this permission should ONLY be reserved for actual Administrators or Delegated Administrators: 
-
-[An unhelpful help article that fails to explain these nuances, but does at least caution this should be for admins only](https://help.salesforce.com/articleView?id=users_profiles_view_all_mod_all.htm&type=5)
-
-#### Other useful fields
-Very helpfully, this object also includes your standard audit fields like createdbyid, lastmodifieddate, etc.  This is super helpful for seeing who screwed up what and when.  
-
-### How to use it
-This object obviously can be used for analysis of who has what permissions and where from.  ALSO as of API v40 our prayers were answered and you can insert and update (excluding updating the PermissionsRead field as noted above) on this object EVEN IF the permission set it is linked to is owned by a profile.  This means that mass permissions cleanups are NOT hard to do on this object.  Here are some excellent use cases for making use of this object:
-1. Identify all the places where a user has Modify All on an object but where that object also has an approval processs (possible audit issue) so you can target removing Modify All from those permission sets or Profiles.
-2. Identify all the places where the org-wide default is set to Public Read/Write, but people have Modify All on the object.  This can probably safely be removed as it won't affect their row-level access except in terms of what they can delete and having the ability to approve any approval process (which again, is really something you can solve in a much better way).
-3. Finding where Modify All Data or View All Data were granted at some point in the past and then removed.
-
 ## Field Permissions
 Field level security is captured in this object.  
 
