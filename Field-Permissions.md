@@ -8,7 +8,25 @@ _Don't forget the caveats about the length of the **Field** field [here](https:/
 #### Base Permissions (with bunches of caveats)
 Field level security is captured in this object.  The two basic permissions are **PermissionsRead, PermissionsEdit**.  These define whether you can see a field or whether you can edit it.  However, don't think that this is actually a TRUSTED source for this information!  Ha!  It really gives you only the bare minimum and when you start getting into standard object stuff, it's just downright weird sometimes:
 1. *PermissionsRead* is a bit irrelevant.  If the profile or permission set does not have read access, there's just no record at all in the table (more efficient from a data storage standpoint).  Effectively though, this means that you will never see a false value in this field and from a data modeling and insert standpoint, you cannot ever update this field. 
-2. 
+2. If the Field cannot have permissions granted to it, then you will not see any record for it in this object DESPITE having access to the field.  This is controlled by a **describeSobject** attribute from [apex](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_dynamic_describe_objects_understanding.htm) called **Permissionable**.  If that attribute is False, then you should NOT find an entry for it in **FieldPermissions**.  Oh, except of course there's all kinds of random exceptions:
+     1. Both the **Case** object and **SocialPersona** are completely drunk and disorderly.  Know how I said that the **Field** field on this object is a concatenation of the Object API Name + Period + Field API Name? Well, for whatever reason these following fields ONLY have the field name in the **Field** field, though they DO have the correct object name in the **Sobjecttype** field.  I handle this by maintaining a field override for how the CORRECT ObjectName.FieldName would map to how it ACTUALLY shows up in this object:
+
+          | Real API Name               | How it shows up in the **Field** field |
+          |-----------------------------|----------------------------------------|
+          | SocialPersona.Klout         | Klout                                  |
+          | SocialPersona.Userid        | Userid                                 |
+          | Case.IsClosedonCreate       | ClosedonCreate                         |
+          | Case.IsSelfServiceClosed    | IsSelfClosed                           |
+          | Case.IsVisibleInSelfService | IsVisibleInCss                         |
+     2. **Address Fields** on standard objects are of course those super weird fields that are only treated as one field, but in the background are multiple fields.  You cannot grant access directly to the COMPONENTS of an address field directly--only to the address field itself.  I guess that makes sense as there's not really a reason you would grant City but not Country for instance.  As such, to effectively GIVE access to those fields (which ARE listed as permissonable), you must map to the field they actually get their permissionability from.  I do this again by just appending to my simple mapping table:
+3. **PermissionsEdit** cannot be set in the following circumstances, which totally make sense but which can trip you up:
+     1. The Field is a formula field (Calculated is an attribute in the SobjectDescribe)
+     2. The Field is an AutoNumber field (Autonumber is an attribute in the SobjectDescribe--it CAN'T be a field type remember because the standard Name field can be either text OR AutoNumber).
+     3. The Field is on a
+     4. The Field is the field **Contract.EndDate**, which from my research is the ONLY standard field of a type that is normally editable (it's a date field), is also permissionable, but where the system will not allow you to set it as editable.  You basically have to hard-code this exception into your logic, which kinda sucks.  I wish there were just an attribute for "IsReadOnly".
+
+#### Using Metadata about Fields to REALLY understand the quirks of this object
+1. 
 
 #### Other useful fields
 Very UNhelpfully, this object DOES NOT include your standard audit fields like createdbyid, lastmodifieddate, etc.  This would be super helpful for seeing who screwed up what and when.  Please vote on this idea I posted if you feel this would be helpful:
