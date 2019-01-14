@@ -33,6 +33,21 @@ Field level security is captured in this object.  The two basic permissions are 
 
           Repeat this for all of the standard fields on standard objects that end with **City, Country, GeocodeAccuracy, Latitude, Longitude, PostalCode, State and Street** fields.  That sounds easy, but there's a variety of things prefixed on those across the objects like **Billing-, Shipping-, Mailing-, Other-**
           1. Of special note because it's a source of double weirdness as we will get into next is if you have Person accounts turned on.  Then you need to also account for **PersonMailing- and PersonOther-** which show up on Account but are really driven from Contact.
+     3. If you happen to be unfortunate enough to have person accounts turned on, this leads to more unexpected weirdness like pretty much everything with person accounts does.  Essentially Person Accounts "extends" shadow versions of fields from Contact onto Account.  From a FieldPermissions standpoint, this means that if you want to understand if a user has access to a certain **PERSON ACCOUNT** field on Account, then you need to look to that field on **CONTACT**.  If you think about it, makes sense because they are linked in the backend (update to one updates the other essentially), but it is a bit counter-intuitive.  For custom fields, you just take any field that ends in **__pc** and find a version of that field that exists on the Contact object with __c instead.  Again, that mapping can be done pretty easily with the same simple mapping table.  For standard fields, they are all prefixed with **Person-** on the account object and of course don't have any **__c** or **__pc** suffix.  So to illustrate all three types of Person Account mappings (because of the double-weird case of address person account fields mentioned above) you'd end up with custom, standard and standard address entries in your mapping table like so:
+          | Real API Name                        | How it shows up in FieldPermissions |
+          |--------------------------------------|-------------------------------------|
+          | Account.PersonEmail                  | Contact.Email                       |
+          | Account.Customfield__pc              | Contact.Customfield__c              |
+          | Account.PersonMailingAddress         | Contact.MailingAddress              |
+          | Account.PersonMailingCity            | Contact.MailingAddress              |
+          | Account.PersonMailingCountry         | Contact.MailingAddress              |
+          | Account.PersonMailingGeocodeAccuracy | Contact.MailingAddress              |
+          | Account.PersonMailingLatitude        | Contact.MailingAddress              |
+          | Account.PersonMailingLongitude       | Contact.MailingAddress              |
+          | Account.PersonMailingPostalCode      | Contact.MailingAddress              |
+          | Account.PersonMailingState           | Contact.MailingAddress              |
+          | Account.PersonMailingStreet          | Contact.MailingAddress              |
+
 3. **PermissionsEdit** cannot be set in the following circumstances, which totally make sense but which can trip you up:
      1. The Field is a formula field (Calculated is an attribute in the SobjectDescribe)
      2. The Field is an AutoNumber field (Autonumber is an attribute in the SobjectDescribe--it CAN'T be a field type remember because the standard Name field can be either text OR AutoNumber).
