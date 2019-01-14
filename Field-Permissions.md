@@ -2,7 +2,7 @@ The object for this is simple enough: **FieldPermissions**
 
 Available in SOAP, REST, Apex, ToolingAPI
 
-_Don't forget the caveats about the length of the **Field** field [here](https://github.com/watkinspatrick/sfdcgovernance/wiki/Treating-Permissions-as-Data-for-Analysis)_
+_Don't forget the caveats about the length of the **Field** and **Sobjecttype** fields [here](https://github.com/watkinspatrick/sfdcgovernance/wiki/Treating-Permissions-as-Data-for-Analysis)_
 
 ### What it's got
 #### Base Permissions (with bunches of caveats)
