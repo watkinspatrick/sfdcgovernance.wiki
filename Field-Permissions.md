@@ -49,6 +49,13 @@ Field level security is captured in this object.  The two basic permissions are 
           | Account.PersonMailingState           | Contact.MailingAddress              |
           | Account.PersonMailingStreet          | Contact.MailingAddress              |
 
+     4. The final head-scratcher for where things don't line up is concerning standard lookup fields on standard objects.  In these cases, for whatever bizarre reason it doesn't use the API name for the field in the FieldPermissions table, but rather the API name without the **-id** part on the end.  This is also known as the **RelationshipName** in the describeSobject information.  If you took this to its logical conclusion you would think that custom lookup fields would also go by their **-__r** suffix as well, but thankfully they don't.  This is just somewhere where it's completely inconsistent between Standard and Custom objects/fields.  Once again though, it's fairly easy to create a mapping table to map these values by removing the **-id** from the actual field API name:
+
+          | Real API Name    | How it shows up in FieldPermissions |
+          |------------------|-------------------------------------|
+          | Account.ParentId | Account.Parent                      |
+          | Asset.AccountId  | Asset.Account                       |
+
 3. **PermissionsEdit** cannot be set in the following circumstances, which totally make sense but which can trip you up:
      1. The Field is a formula field (Calculated is an attribute in describeSobject)
      2. The Field is an AutoNumber field (Autonumber is an attribute in the describeSobject)--you CAN'T rely on a field type remember because the standard Name field can be either text OR AutoNumber).
