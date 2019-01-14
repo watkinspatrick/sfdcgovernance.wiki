@@ -50,18 +50,15 @@ Field level security is captured in this object.  The two basic permissions are 
           | Account.PersonMailingStreet          | Contact.MailingAddress              |
 
 3. **PermissionsEdit** cannot be set in the following circumstances, which totally make sense but which can trip you up:
-     1. The Field is a formula field (Calculated is an attribute in the SobjectDescribe)
-     2. The Field is an AutoNumber field (Autonumber is an attribute in the SobjectDescribe--it CAN'T be a field type remember because the standard Name field can be either text OR AutoNumber).
-     3. The Field is on a
+     1. The Field is a formula field (Calculated is an attribute in describeSobject)
+     2. The Field is an AutoNumber field (Autonumber is an attribute in the describeSobject)--you CAN'T rely on a field type remember because the standard Name field can be either text OR AutoNumber).
+     3. The Field is on a **Custom Setting**.  You cannot tell the difference looking at nomenclature between custom settings and custom objects, so again, you need to profile your objects based on whether they are a custom setting or not using describeSobject.
      4. The Field is the field **Contract.EndDate**, which from my research is the ONLY standard field of a type that is normally editable (it's a date field), is also permissionable, but where the system will not allow you to set it as editable.  You basically have to hard-code this exception into your logic, which kinda sucks.  I wish there were just an attribute for "IsReadOnly".
-
-#### Using Metadata about Fields to REALLY understand the quirks of this object
-1. 
 
 #### Other useful fields
 Very UNhelpfully, this object DOES NOT include your standard audit fields like createdbyid, lastmodifieddate, etc.  This would be super helpful for seeing who screwed up what and when.  Please vote on this idea I posted if you feel this would be helpful:
 [Add audit fields to FieldPermissions Object](https://success.salesforce.com/ideaView?id=0873A000000lGXhQAM)
 
-All this object does have is a systemmodstamp, so you can possibly figure out what change updated it but I have found it unreliable as sometimes an update to the profile through a deployment or something will cause updates to the mod stamp.  
+All this object does have is a systemmodstamp, so you can possibly figure out what change updated it but I have found it unreliable as sometimes an unrelated update to the profile through a deployment or something will cause updates to the mod stamp.  
 
 
