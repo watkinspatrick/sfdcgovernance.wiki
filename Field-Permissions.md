@@ -11,7 +11,7 @@ Field level security is captured in this object.  The two basic permissions are 
 2. If the Field cannot have permissions granted to it, then you will not see any record for it in this object DESPITE having access to the field.  This is controlled by a **describeSobject** attribute from [apex](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_dynamic_describe_objects_understanding.htm) called **Permissionable**.  If that attribute is False, then you should NOT find an entry for it in **FieldPermissions**.  Oh, except of course there's all kinds of random exceptions:
      1. Both the **Case** object and **SocialPersona** are completely drunk and disorderly.  Know how I said that the **Field** field on this object is a concatenation of the Object API Name + Period + Field API Name? Well, for whatever reason these following fields ONLY have the field name in the **Field** field, though they DO have the correct object name in the **Sobjecttype** field.  I handle this by maintaining a field override for how the CORRECT ObjectName.FieldName would map to how it ACTUALLY shows up in this object:
 
-          | Real API Name               | How it shows up in the **Field** field |
+          | Real API Name               | How it shows up in FieldPermissions    |
           |-----------------------------|----------------------------------------|
           | SocialPersona.Klout         | Klout                                  |
           | SocialPersona.Userid        | Userid                                 |
@@ -19,6 +19,20 @@ Field level security is captured in this object.  The two basic permissions are 
           | Case.IsSelfServiceClosed    | IsSelfClosed                           |
           | Case.IsVisibleInSelfService | IsVisibleInCss                         |
      2. **Address Fields** on standard objects are of course those super weird fields that are only treated as one field, but in the background are multiple fields.  You cannot grant access directly to the COMPONENTS of an address field directly--only to the address field itself.  I guess that makes sense as there's not really a reason you would grant City but not Country for instance.  As such, to effectively GIVE access to those fields (which ARE listed as permissonable), you must map to the field they actually get their permissionability from.  I do this again by just appending to my simple mapping table:
+
+          | Real API Name                  | How it shows up in FieldPermissions |
+          |--------------------------------|-------------------------------------|
+          | Account.BillingCity            | Account.BillingAddress              |
+          | Account.BillingCountry         | Account.BillingAddress              |
+          | Account.BillingGeocodeAccuracy | Account.BillingAddress              |
+          | Account.BillingLatitude        | Account.BillingAddress              |
+          | Account.BillingLongitude       | Account.BillingAddress              |
+          | Account.BillingPostalCode      | Account.BillingAddress              |
+          | Account.BillingState           | Account.BillingAddress              |
+          | Account.BillingStreet          | Account.BillingAddress              |
+
+          Repeat this for all of the standard fields on standard objects that end with **City, Country, GeocodeAccuracy, Latitude, Longitude, PostalCode, State and Street** fields.  That sounds easy, but there's a variety of things prefixed on those across the objects like **Billing-, Shipping-, Mailing-, Other-**
+          1. Of special note because it's a source of double weirdness as we will get into next is if you have Person accounts turned on.  Then you need to also account for **PersonMailing- and PersonOther-** which show up on Account but are really driven from Contact.
 3. **PermissionsEdit** cannot be set in the following circumstances, which totally make sense but which can trip you up:
      1. The Field is a formula field (Calculated is an attribute in the SobjectDescribe)
      2. The Field is an AutoNumber field (Autonumber is an attribute in the SobjectDescribe--it CAN'T be a field type remember because the standard Name field can be either text OR AutoNumber).
