@@ -28,6 +28,9 @@ This is due to the fact that SF is a metadata-driven system.  Under the covers, 
 
 So, when you are replicating this data to a relational database, of course every standard ETL tool actually trusts what the schema says and sets up the target fields in your target database to be the incorrect length.  Tools like [DBAmp](http://www.forceamp.com/) do have mechanisms for this that will allow you to override the field length, so look for those options.  Worst case, some apex to put this information into a custom object where you control the lengths may be required.  Note that Salesforce for most API calls WILL give you the entire underlying value, despite what the metadata says the length is.  The exception to this is the **getUpdated()** call in the SOAP API, which truncates it as well. 
 
+### Watch out for Duplicates!
+Though this REALLY shouldn't be possible, you need to be very careful when inserting or upserting into these objects.  I have run into this on the **FieldPermissions** object where you can actually create TWO entries for the same permission set (or permission set driving a profile, which is effectively for that profile) for the same field in that object.  The behavior I've observed is that effectively it just takes the most recently created one as the truth.  Making any updates to any of these will throw a duplicate id error, but oddly that does NOT occur when actually generating the duplicates.  
+
 # Coming Soon
 * SetupEntityAccess
 * PageLayoutAssignment
