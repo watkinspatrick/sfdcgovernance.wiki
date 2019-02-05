@@ -28,9 +28,10 @@ This is due to the fact that SF is a metadata-driven system.  Under the covers, 
 
 As an interesting side note, Salesforce does track this internally in their GUS system as bug W-2511665.  They just don't externally acknowledge it via a known issue because it's "how it was designed" and apparently designs can't be wrong.  To their credit, the folks I've talked to about it are working on it but have no timeline for when it will be fixed.  It's apparently a pretty fundamental change that would be hard to implement.
 
-So, when you are replicating this data to a relational database, of course every standard ETL tool actually trusts what the schema says and sets up the target fields in your target database to be the incorrect length.  Tools like [DBAmp](http://www.forceamp.com/) do have mechanisms for this that will allow you to override the field length, so look for those options.  Worst case, some apex to put this information into a custom object where you control the lengths may be required.  Note that Salesforce for most API calls WILL give you the entire underlying value, despite what the metadata says the length is.  The exception to this is the **getUpdated()** call in the SOAP API, which truncates it as well.  
+So, when you are replicating this data to a relational database, of course every standard ETL tool actually trusts what the schema says and sets up the target fields in your target database to be the incorrect length.  Worst case, some apex to put this information into a custom object where you control the lengths may be required.  Note that Salesforce for most API calls WILL give you the entire underlying value, despite what the metadata says the length is.  The exception to this is the **getUpdated()** call in the SOAP API, which truncates it as well.  
 
 I personally like DBAMP as a solution for getting data out of SF as it has a feature called "Metadata Override" that allows you to fix this when replicating data out:
+
 http://forceamp.com/hats/DBAmpDoc.pdf
 
 ### Watch out for Duplicates!
